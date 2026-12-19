@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { Dictionary } from "@/content/en";
 import { LanguageToggle } from "./LanguageToggle";
 import { Button } from "./Button";
+import { useUIState } from "./UIStateProvider";
 
 interface NavbarProps {
   dict: Dictionary;
@@ -28,8 +29,13 @@ export function Navbar({ dict, locale }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("");
+  const { setMobileMenuOpen } = useUIState();
 
   const isHome = pathname === "/" || pathname === "/ar";
+
+  useEffect(() => {
+    setMobileMenuOpen(mobileOpen);
+  }, [mobileOpen, setMobileMenuOpen]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);

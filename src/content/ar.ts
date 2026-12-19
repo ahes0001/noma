@@ -60,6 +60,7 @@ export const ar = {
     notOpenYet: "التسجيل لم يُفتح بعد",
     followInstagram: "تابع @noma.sa على إنستقرام لتكون أول المُعلمين.",
     iframeTitle: "استمارة التسجيل في الرحلة",
+    loadingForm: "جاري تحميل الاستمارة…",
   },
   howItWorks: {
     title: "كيف تسير الرحلة",

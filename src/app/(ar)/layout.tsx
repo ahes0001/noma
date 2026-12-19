@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "../globals.css";
 import { ibmPlexSansArabic } from "@/lib/fonts";
 import { MotionProvider } from "@/components/MotionProvider";
+import { UIStateProvider } from "@/components/UIStateProvider";
 import { SITE_DOMAIN } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -37,7 +38,9 @@ export default function ArRootLayout({
   return (
     <html lang="ar" dir="rtl" className={`${ibmPlexSansArabic.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-sand text-pine">
-        <MotionProvider>{children}</MotionProvider>
+        <UIStateProvider>
+          <MotionProvider>{children}</MotionProvider>
+        </UIStateProvider>
       </body>
     </html>
   );

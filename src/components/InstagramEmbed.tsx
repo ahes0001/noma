@@ -84,30 +84,39 @@ export function InstagramEmbed({ url, locale = "en", className = "" }: Instagram
 
   return (
     <div ref={wrapperRef} className={`relative min-h-[400px] ${className}`}>
-      {!loaded && (
-        <div className="absolute inset-0 animate-pulse rounded-xl bg-pine/10" />
+      {!isNearViewport && (
+        <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-pine/5">
+          <span className="text-sm text-pine/60">Instagram</span>
+        </div>
       )}
-      <blockquote
-        className="instagram-media"
-        data-instgrm-captioned
-        data-instgrm-permalink={url}
-        data-instgrm-version="14"
-        style={{
-          background: "#FFF",
-          border: 0,
-          borderRadius: "3px",
-          boxShadow: "0 0 1px 0 rgba(0,0,0,0.5),0 1px 10px 0 rgba(0,0,0,0.15)",
-          margin: "1px",
-          maxWidth: "540px",
-          minWidth: "326px",
-          padding: 0,
-          width: "calc(100% - 2px)",
-        }}
-      >
-        <a href={url} target="_blank" rel="noopener noreferrer">
-          View this post on Instagram
-        </a>
-      </blockquote>
+      {isNearViewport && (
+        <>
+          {!loaded && (
+            <div className="absolute inset-0 animate-pulse rounded-xl bg-pine/10" />
+          )}
+          <blockquote
+            className="instagram-media"
+            data-instgrm-captioned
+            data-instgrm-permalink={url}
+            data-instgrm-version="14"
+            style={{
+              background: "#FFF",
+              border: 0,
+              borderRadius: "3px",
+              boxShadow: "0 0 1px 0 rgba(0,0,0,0.5),0 1px 10px 0 rgba(0,0,0,0.15)",
+              margin: "1px",
+              maxWidth: "540px",
+              minWidth: "326px",
+              padding: 0,
+              width: "calc(100% - 2px)",
+            }}
+          >
+            <a href={url} target="_blank" rel="noopener noreferrer">
+              View this post on Instagram
+            </a>
+          </blockquote>
+        </>
+      )}
     </div>
   );
 }

@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import { Journey, getEmbeddedFormUrl } from "@/lib/journey-types";
 import { Dictionary } from "@/content/en";
 import { INSTAGRAM } from "@/config/site";
@@ -40,6 +43,27 @@ export function BookingTabContent({
           ? dict.journeys.nights_one
           : dict.journeys.nights_other.replace("{{count}}", String(journey.nights));
 
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const node = containerRef.current;
+    if (!node) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "100% 0px 100% 0px", threshold: 0 }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div className="rounded-2xl border border-pine/10 bg-white p-6 shadow-sm">
       <div className="mb-6 flex flex-wrap gap-2 text-sm text-pine/70">
@@ -63,13 +87,22 @@ export function BookingTabContent({
       <h3 className="mb-4 text-2xl font-bold text-pine">{title}</h3>
 
       {embeddedUrl ? (
-        <div className="relative min-h-[1600px] overflow-hidden rounded-xl border border-pine/10 md:min-h-[1300px]">
-          <iframe
-            src={embeddedUrl}
-            title={dict.booking.iframeTitle}
-            loading="lazy"
-            className="h-[1600px] w-full md:h-[1300px]"
-          />
+        <div
+          ref={containerRef}
+          className="relative min-h-[1600px] overflow-hidden rounded-xl border border-pine/10 md:min-h-[1300px]"
+        >
+          {inView ? (
+            <iframe
+              src={embeddedUrl}
+              title={dict.booking.iframeTitle}
+              loading="lazy"
+              className="h-[1600px] w-full md:h-[1300px]"
+            />
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center bg-pine/5">
+              <span className="text-sm text-pine/60">{dict.booking.loadingForm}</span>
+            </div>
+          )}
         </div>
       ) : (
         <div className="rounded-xl bg-moss/10 p-8 text-center">

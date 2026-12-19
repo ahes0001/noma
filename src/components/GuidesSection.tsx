@@ -6,6 +6,7 @@ import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { Dictionary } from "@/content/en";
 import { SectionHeading } from "./SectionHeading";
 import { FadeIn } from "./FadeIn";
+import { useUIState } from "./UIStateProvider";
 
 interface GuidesSectionProps {
   dict: Dictionary;
@@ -23,6 +24,11 @@ export function GuidesSection({ dict, locale }: GuidesSectionProps) {
   const reduceMotion = useReducedMotion();
   const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const { setLightboxOpen } = useUIState();
+
+  useEffect(() => {
+    setLightboxOpen(!!lightbox);
+  }, [lightbox, setLightboxOpen]);
 
   const openLightbox = useCallback((photo: string, trigger: HTMLButtonElement) => {
     lastTriggerRef.current = trigger;

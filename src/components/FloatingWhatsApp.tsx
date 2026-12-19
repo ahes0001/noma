@@ -1,7 +1,9 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { getWhatsAppUrl, WHATSAPP_MAIN } from "@/config/site";
 import { Dictionary } from "@/content/en";
+import { useUIState } from "./UIStateProvider";
 
 interface FloatingWhatsAppProps {
   dict: Dictionary;
@@ -9,13 +11,36 @@ interface FloatingWhatsAppProps {
 }
 
 export function FloatingWhatsApp({ dict, locale }: FloatingWhatsAppProps) {
+  const { mobileMenuOpen, lightboxOpen, bookSectionInView, setBookSectionInView } = useUIState();
+  const observerRef = useRef<IntersectionObserver | null>(null);
+
+  useEffect(() => {
+    const bookSection = document.getElementById("book");
+    if (!bookSection) return;
+
+    observerRef.current = new IntersectionObserver(
+      ([entry]) => {
+        setBookSectionInView(entry.isIntersecting);
+      },
+      { rootMargin: "0px", threshold: 0 }
+    );
+
+    observerRef.current.observe(bookSection);
+    return () => observerRef.current?.disconnect();
+  }, [setBookSectionInView]);
+
+  const hidden = mobileMenuOpen || lightboxOpen || bookSectionInView;
+
   return (
     <a
       href={getWhatsAppUrl(WHATSAPP_MAIN.number, locale)}
       target="_blank"
       rel="noopener noreferrer"
-      className="fixed bottom-4 end-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine md:hidden"
+      className={`fixed bottom-4 end-4 z-[100] flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition-all hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine md:hidden ${
+        hidden ? "pointer-events-none opacity-0" : "opacity-100"
+      }`}
       aria-label={dict.floatingWhatsApp.label}
+      aria-hidden={hidden}
     >
       <svg
         className="h-7 w-7"

@@ -45,24 +45,24 @@ This file tracks every placeholder and task that must be resolved before the Nom
 | `src/config/site.ts` | 33 | Email display: `hello@noma.sa $P.H$` |
 | `src/config/site.ts` | 49 | CR number: `CR No. 1010XXXXXX $P.H$` |
 | `src/config/site.ts` | 50 | VAT number: `VAT No. 3XXXXXXXXXXXXX3 $P.H$` |
-| `src/content/en.ts` | 102 | Safety group size: `Small groups: max 14 guests, 1 guide per 7 guests $P.H$` |
-| `src/content/en.ts` | 140 | FAQ: Do I need hiking experience? |
-| `src/content/en.ts` | 144 | FAQ: What should I bring? |
-| `src/content/en.ts` | 148 | FAQ: Are there women-only journeys? |
-| `src/content/en.ts` | 152 | FAQ: What age is allowed? |
-| `src/content/en.ts` | 156 | FAQ: Are there family-friendly journeys for children? |
-| `src/content/en.ts` | 160 | FAQ: What is the cancellation policy? |
-| `src/content/en.ts` | 164 | FAQ: How do I book? |
-| `src/content/en.ts` | 168 | FAQ: Is transport included? |
-| `src/content/en.ts` | 172 | FAQ: What happens if the weather changes? |
-| `src/content/en.ts` | 198 | Privacy Policy body (placeholder legal wording) |
-| `src/content/en.ts` | 208 | Cancellation & Refund Policy body |
-| `src/content/en.ts` | 213 | Terms of Service body |
-| `src/content/ar.ts` | 99 | Safety group size (Arabic) |
-| `src/content/ar.ts` | 136–168 | All 9 FAQ answers (Arabic) |
-| `src/content/ar.ts` | 194 | Privacy Policy body (Arabic) |
-| `src/content/ar.ts` | 204 | Cancellation & Refund Policy body (Arabic) |
-| `src/content/ar.ts` | 209 | Terms of Service body (Arabic) |
+| `src/content/en.ts` | 103 | Safety group size: `Small groups: max 14 guests, 1 guide per 7 guests $P.H$` |
+| `src/content/en.ts` | 141 | FAQ: Do I need hiking experience? |
+| `src/content/en.ts` | 145 | FAQ: What should I bring? |
+| `src/content/en.ts` | 149 | FAQ: Are there women-only journeys? |
+| `src/content/en.ts` | 153 | FAQ: What age is allowed? |
+| `src/content/en.ts` | 157 | FAQ: Are there family-friendly journeys for children? |
+| `src/content/en.ts` | 161 | FAQ: What is the cancellation policy? |
+| `src/content/en.ts` | 165 | FAQ: How do I book? |
+| `src/content/en.ts` | 169 | FAQ: Is transport included? |
+| `src/content/en.ts` | 173 | FAQ: What happens if the weather changes? |
+| `src/content/en.ts` | 199 | Privacy Policy body (placeholder legal wording) |
+| `src/content/en.ts` | 209 | Cancellation & Refund Policy body |
+| `src/content/en.ts` | 214 | Terms of Service body |
+| `src/content/ar.ts` | 100 | Safety group size (Arabic) |
+| `src/content/ar.ts` | 137–169 | All 9 FAQ answers (Arabic) |
+| `src/content/ar.ts` | 195 | Privacy Policy body (Arabic) |
+| `src/content/ar.ts` | 205 | Cancellation & Refund Policy body (Arabic) |
+| `src/content/ar.ts` | 210 | Terms of Service body (Arabic) |
 
 Testimonials are also placeholder content but are controlled by `FEATURE_FLAGS.showTestimonials` and marked `$P.H$` inside `src/content/en.ts` and `src/content/ar.ts` `testimonials.items`.
 

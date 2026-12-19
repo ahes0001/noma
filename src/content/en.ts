@@ -60,6 +60,7 @@ export const en = {
     notOpenYet: "Sign-up is not open yet",
     followInstagram: "Follow @noma.sa on Instagram to be the first to know.",
     iframeTitle: "Journey sign-up form",
+    loadingForm: "Loading form…",
   },
   howItWorks: {
     title: "How a journey works",
