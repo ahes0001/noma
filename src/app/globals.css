@@ -1,26 +1,92 @@
 @import "tailwindcss";
 
+/*
+ * 29LT Azer is the brand typeface.
+ * Source .otf files are kept in /public/fonts/; the site loads the compressed
+ * .woff2 versions generated from them. TODO: confirm font licensing before launch.
+ */
+@font-face {
+  font-family: "29LT Azer";
+  src: url("/fonts/29lt-azer-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "29LT Azer";
+  src: url("/fonts/29lt-azer-medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "29LT Azer";
+  src: url("/fonts/29lt-azer-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Brand colours */
+  --color-pine: #152c12;
+  --color-moss: #4d6d48;
+  --color-sand: #f3dab2;
+  --color-glow: #ed832b;
+  --color-ridge: #581d3b;
+  --color-summit: #d7cc63;
+  --color-sky: #bcd7ea;
+  --color-haze: #bdbcdc;
+
+  /* Semantic aliases */
+  --background: var(--color-sand);
+  --foreground: var(--color-pine);
 }
 
 @theme inline {
+  --color-pine: var(--color-pine);
+  --color-moss: var(--color-moss);
+  --color-sand: var(--color-sand);
+  --color-glow: var(--color-glow);
+  --color-ridge: var(--color-ridge);
+  --color-summit: var(--color-summit);
+  --color-sky: var(--color-sky);
+  --color-haze: var(--color-haze);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  --font-sans: "29LT Azer", var(--font-ibm-plex-arabic), system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
 }
+
+/* Focus styles for accessibility */
+:focus-visible {
+  outline: 2px solid var(--color-glow);
+  outline-offset: 2px;
+}
+
+/* Selection */
+::selection {
+  background-color: var(--color-moss);
+  color: var(--color-sand);
+}
+
