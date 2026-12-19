@@ -1,47 +1,90 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
-import { motion, useReducedMotion } from "motion/react";
+import { useReducedMotion } from "motion/react";
 
 interface HeroSlideshowProps {
   photos: string[];
-  interval?: number;
 }
 
-export function HeroSlideshow({
-  photos,
-  interval = 3000,
-}: HeroSlideshowProps) {
+const DISPLAY_MS = 3000;
+const FADE_MS = 1500;
+const RETRY_MS = 200;
+
+export function HeroSlideshow({ photos }: HeroSlideshowProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [incomingIndex, setIncomingIndex] = useState<number | null>(null);
+  const [fadingInIndex, setFadingInIndex] = useState<number | null>(null);
   const [loaded, setLoaded] = useState<Set<number>>(new Set());
-  const [isFading, setIsFading] = useState(false);
   const reduceMotion = useReducedMotion();
 
-  const preloadIndices =
-    photos.length > 1
-      ? [
-          (currentIndex + 1) % photos.length,
-          (currentIndex + 2) % photos.length,
-        ]
-      : [];
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const isTransitioningRef = useRef(false);
+  const currentIndexRef = useRef(0);
+  const loadedRef = useRef(new Set<number>());
+  const advanceRef = useRef<() => void>(() => {});
 
-  const advance = useCallback(() => {
-    if (photos.length <= 1 || isFading) return;
-    const target = (currentIndex + 1) % photos.length;
-    setIncomingIndex(target);
-    setIsFading(false);
-    if (loaded.has(target)) {
-      setIsFading(true);
-    }
-  }, [photos.length, currentIndex, isFading, loaded]);
+  // Keep refs in sync with state so timer callbacks read fresh values
+  // without causing the timer effect to reset.
+  useEffect(() => {
+    currentIndexRef.current = currentIndex;
+  }, [currentIndex]);
+
+  useEffect(() => {
+    loadedRef.current = loaded;
+  }, [loaded]);
+
+  useEffect(() => {
+    advanceRef.current = () => {
+      if (photos.length <= 1 || isTransitioningRef.current) return;
+
+      const target = (currentIndexRef.current + 1) % photos.length;
+
+      if (!loadedRef.current.has(target)) {
+        timerRef.current = setTimeout(() => advanceRef.current(), RETRY_MS);
+        return;
+      }
+
+      isTransitioningRef.current = true;
+      setFadingInIndex(target);
+
+      timerRef.current = setTimeout(() => {
+        setCurrentIndex(target);
+        setFadingInIndex(null);
+        isTransitioningRef.current = false;
+        timerRef.current = setTimeout(
+          () => advanceRef.current(),
+          DISPLAY_MS
+        );
+      }, FADE_MS);
+    };
+  });
 
   useEffect(() => {
     if (photos.length <= 1 || reduceMotion) return;
-    const timer = setInterval(advance, interval);
-    return () => clearInterval(timer);
-  }, [photos.length, interval, reduceMotion, advance]);
+
+    const clearTimer = () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+    };
+
+    timerRef.current = setTimeout(() => advanceRef.current(), DISPLAY_MS);
+
+    const handleVisibility = () => {
+      clearTimer();
+      if (!document.hidden) {
+        timerRef.current = setTimeout(() => advanceRef.current(), DISPLAY_MS);
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => {
+      clearTimer();
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, [photos.length, reduceMotion]);
 
   const handleLoad = (idx: number) => {
     setLoaded((prev) => {
@@ -50,91 +93,82 @@ export function HeroSlideshow({
       next.add(idx);
       return next;
     });
-    if (incomingIndex === idx) {
-      setIsFading(true);
-    }
   };
 
-  const handleAnimationComplete = () => {
-    if (incomingIndex !== null) {
-      setCurrentIndex(incomingIndex);
-      setIncomingIndex(null);
-      setIsFading(false);
-    }
-  };
+  if (photos.length === 0) {
+    return (
+      <div className="absolute inset-0 bg-pine">
+        <div className="absolute inset-0 bg-gradient-to-b from-pine/60 via-pine/30 to-pine/70" aria-hidden="true" />
+      </div>
+    );
+  }
 
-  if (photos.length === 0) return null;
+  if (reduceMotion) {
+    return (
+      <div className="absolute inset-0 bg-pine">
+        <div className="absolute inset-0">
+          <Image
+            src={photos[0]}
+            alt=""
+            fill
+            sizes="100vw"
+            quality={75}
+            priority
+            className="object-cover"
+          />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-b from-pine/60 via-pine/30 to-pine/70" aria-hidden="true" />
+      </div>
+    );
+  }
 
   return (
-    <div className="absolute inset-0 overflow-hidden bg-pine">
-      {/* Current photo (bottom layer) */}
-      <motion.div
-        initial={{ scale: 1 }}
-        animate={reduceMotion ? { scale: 1 } : { scale: 1.04 }}
-        transition={{ duration: interval / 1000, ease: "linear" }}
-        className="absolute inset-0"
-      >
-        <Image
-          src={photos[currentIndex]}
-          alt=""
-          fill
-          sizes="100vw"
-          quality={75}
-          priority
-          className="object-cover"
-          onLoad={() => handleLoad(currentIndex)}
-        />
-      </motion.div>
+    <div className="absolute inset-0 bg-pine">
+      {photos.map((photo, idx) => {
+        const isCurrent = idx === currentIndex;
+        const isFadingIn = idx === fadingInIndex;
+        const isNext = idx === (currentIndex + 1) % photos.length;
+        const isZooming = isFadingIn || isCurrent;
 
-      {/* Incoming photo (top layer) — fades in on top of the current one */}
-      {incomingIndex !== null && (
-        <motion.div
-          key={`incoming-${incomingIndex}`}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: isFading ? 1 : 0 }}
-          transition={{ duration: 1, ease: "easeInOut" }}
-          onAnimationComplete={
-            isFading ? handleAnimationComplete : undefined
-          }
-          className="absolute inset-0"
-        >
-          <motion.div
-            initial={{ scale: 1 }}
-            animate={reduceMotion ? { scale: 1 } : { scale: 1.04 }}
-            transition={{ duration: interval / 1000, ease: "linear" }}
-            className="absolute inset-0"
+        const opacity = isCurrent || isFadingIn ? 1 : 0;
+        const zIndex = isFadingIn ? 20 : isCurrent ? 10 : 1;
+
+        return (
+          <div
+            key={idx}
+            className="absolute inset-0 transition-opacity ease-in-out"
+            style={{
+              opacity,
+              zIndex,
+              transitionDuration: `${FADE_MS}ms`,
+            }}
           >
-            <Image
-              src={photos[incomingIndex]}
-              alt=""
-              fill
-              sizes="100vw"
-              quality={75}
-              className="object-cover"
-              onLoad={() => handleLoad(incomingIndex)}
-            />
-          </motion.div>
-        </motion.div>
-      )}
-
-      {/* Preload the next one or two slides in the background */}
-      {preloadIndices.map((idx) => (
-        <Image
-          key={`preload-${photos[idx]}`}
-          src={photos[idx]}
-          alt=""
-          fill
-          sizes="100vw"
-          quality={75}
-          loading="eager"
-          className="pointer-events-none absolute inset-0 opacity-0"
-          onLoad={() => handleLoad(idx)}
-        />
-      ))}
+            <div
+              className="absolute inset-0 transition-transform ease-linear will-change-transform"
+              style={{
+                transform: isZooming ? "scale(1.04)" : "scale(1)",
+                transitionDuration: `${DISPLAY_MS}ms`,
+              }}
+            >
+              <Image
+                src={photo}
+                alt=""
+                fill
+                sizes="100vw"
+                quality={75}
+                priority={idx === 0}
+                loading={idx === 0 || isNext ? "eager" : "lazy"}
+                className="object-cover"
+                onLoad={() => handleLoad(idx)}
+              />
+            </div>
+          </div>
+        );
+      })}
 
       {/* Dark gradient for readable text */}
       <div
-        className="absolute inset-0 bg-gradient-to-b from-pine/60 via-pine/30 to-pine/70"
+        className="absolute inset-0 z-30 bg-gradient-to-b from-pine/60 via-pine/30 to-pine/70"
         aria-hidden="true"
       />
     </div>
